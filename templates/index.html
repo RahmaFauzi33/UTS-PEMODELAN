@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard UMP Indonesia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #05070d;
+        --card: #12141f;
+        --accent: #03dac6;
+        --text: #f5f5f5;
+        --muted: #8e95a9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        background: radial-gradient(circle at top, #111526, var(--bg));
+        color: var(--text);
+      }
+      header {
+        padding: 4rem 1.5rem 2rem;
+        text-align: center;
+      }
+      header h1 {
+        margin-bottom: 0.5rem;
+        font-size: clamp(2rem, 4vw, 3rem);
+      }
+      header p {
+        margin: 0 auto;
+        max-width: 640px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      main {
+        width: min(1200px, 92%);
+        margin: 0 auto 3rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .grid {
+        display: grid;
+        gap: 1.5rem;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+      .grid-2 {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+      .card {
+        background: linear-gradient(145deg, rgba(18, 20, 31, 0.9), rgba(12, 14, 22, 0.9));
+        border: 1px solid rgba(3, 218, 198, 0.08);
+        border-radius: 18px;
+        padding: 1.75rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      }
+      .card h3 {
+        margin: 0;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .stat {
+        font-size: clamp(1.5rem, 3vw, 2.4rem);
+        margin: 0.7rem 0 0.2rem;
+        color: var(--accent);
+      }
+      .subtext {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.75rem 0.5rem;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .tag {
+        background: rgba(3, 218, 198, 0.12);
+        color: var(--accent);
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+      }
+      footer {
+        text-align: center;
+        padding: 2rem 0 3rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      canvas {
+        width: 100% !important;
+        height: 320px !important;
+      }
+      .input-form {
+        background: linear-gradient(145deg, rgba(18, 20, 31, 0.9), rgba(12, 14, 22, 0.9));
+        border: 1px solid rgba(3, 218, 198, 0.2);
+        border-radius: 18px;
+        padding: 1.75rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      }
+      .form-group {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+        flex-wrap: wrap;
+      }
+      .form-field {
+        flex: 1;
+        min-width: 150px;
+      }
+      .form-field label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .form-field input,
+      .form-field select {
+        width: 100%;
+        padding: 0.75rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(3, 218, 198, 0.2);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 1rem;
+        font-family: inherit;
+      }
+      .form-field input:focus,
+      .form-field select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(3, 218, 198, 0.1);
+      }
+      .form-field select {
+        cursor: pointer;
+      }
+      .form-field select option {
+        background: var(--card);
+        color: var(--text);
+      }
+      .btn {
+        padding: 0.75rem 2rem;
+        background: var(--accent);
+        color: var(--bg);
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: inherit;
+      }
+      .btn:hover {
+        background: #02b8a8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(3, 218, 198, 0.3);
+      }
+      .btn:active {
+        transform: translateY(0);
+      }
+      .error-message {
+        color: #ff6b6b;
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+      }
+      .success-message {
+        color: var(--accent);
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p class="tag">Dynamic System Model - UMP 2018-2025</p>
+      <h1>Simulasi Proyeksi Upah Minimum Provinsi Indonesia</h1>
+      <p>
+        Aplikasi simulasi menggunakan <strong>Dynamic System Model</strong> dengan persamaan diferensial 
+        untuk memproyeksikan UMP berdasarkan data historis. Model ini memodelkan bagaimana UMP menyesuaikan 
+        diri menuju nilai yang diinginkan (desired wage) berdasarkan tren jangka panjang.
+      </p>
+    </header>
+
+    <main>
+      <section class="card" style="margin-bottom: 1rem;">
+        <h3>Tentang Model Dynamic System</h3>
+        <div style="color: var(--muted); line-height: 1.8; font-size: 0.95rem;">
+          <p style="margin: 0 0 1rem 0;">
+            <strong>Persamaan Model:</strong> <code style="background: rgba(3, 218, 198, 0.1); padding: 0.2rem 0.5rem; border-radius: 4px;">dW/dt = k × (W_des(t) - W(t))</code>
+          </p>
+          <ul style="margin: 0; padding-left: 1.5rem;">
+            <li><strong>W(t):</strong> UMP pada waktu t (nilai aktual)</li>
+            <li><strong>W_des(t):</strong> UMP yang diinginkan (dihitung dari linear regression data historis)</li>
+            <li><strong>k:</strong> Konstanta laju perubahan (adjustment rate) - menentukan seberapa cepat UMP menyesuaikan diri</li>
+            <li><strong>dW/dt:</strong> Laju perubahan UMP terhadap waktu</li>
+          </ul>
+          <p style="margin: 1rem 0 0 0;">
+            Model ini menggunakan <strong>ODE solver (odeint)</strong> untuk menyelesaikan persamaan diferensial secara numerik, 
+            menghasilkan proyeksi UMP yang kontinu dan kemudian diambil nilai per tahun untuk visualisasi.
+          </p>
+        </div>
+      </section>
+
+      <section class="input-form">
+        <h3>Input Parameter Simulasi</h3>
+        <form id="simulationForm" class="form-group">
+          <div class="form-field">
+            <label for="provinsi">
+              Pilih Provinsi
+              <span style="color: var(--accent); font-size: 0.8rem;" title="Pilih provinsi untuk dianalisis atau rata-rata nasional">ℹ️</span>
+            </label>
+            <select id="provinsi" name="provinsi" required>
+              <option value="Rata-rata Nasional">Rata-rata Nasional</option>
+              {% for prov in provinces %}
+              <option value="{{ prov }}">{{ prov }}</option>
+              {% endfor %}
+            </select>
+            <small style="color: var(--muted); font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+              Pilih provinsi tertentu atau gunakan rata-rata nasional untuk analisis
+            </small>
+          </div>
+          <div class="form-field">
+            <label for="k">
+              Konstanta Laju (k)
+              <span style="color: var(--accent); font-size: 0.8rem;" title="Menentukan kecepatan penyesuaian UMP">ℹ️</span>
+            </label>
+            <input type="number" id="k" name="k" value="0.5" step="0.1" min="0.1" max="2" required>
+            <small style="color: var(--muted); font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+              <strong>Nilai k:</strong> 0.1-0.5 (penyesuaian lambat) | 0.5-1.0 (penyesuaian sedang) | 1.0-2.0 (penyesuaian cepat)
+            </small>
+          </div>
+          <div class="form-field">
+            <label for="t_end">
+              Tahun Akhir Proyeksi
+              <span style="color: var(--accent); font-size: 0.8rem;" title="Tahun terakhir untuk proyeksi simulasi">ℹ️</span>
+            </label>
+            <input type="number" id="t_end" name="t_end" value="2030" min="2025" max="2050" required>
+            <small style="color: var(--muted); font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+              Tahun akhir untuk proyeksi (rentang: 2025 - 2050)
+            </small>
+          </div>
+          <div class="form-field">
+            <button type="submit" class="btn">🚀 Jalankan Simulasi</button>
+          </div>
+        </form>
+        <div id="message"></div>
+      </section>
+
+      <section id="simulationResults" class="card" style="display: none;">
+        <h3>Hasil Simulasi</h3>
+        <div id="resultsContent"></div>
+      </section>
+
+      <section class="grid grid-3">
+        <article class="card">
+          <h3>Rata-rata Nasional</h3>
+          <p class="stat">{{ '{:,.0f}'.format(stats.latest_avg) }} IDR</p>
+          <p class="subtext">Tahun {{ stats.years_range.split(' – ')[1] }}</p>
+        </article>
+        <article class="card">
+          <h3>Cakupan Data</h3>
+          <p class="stat">{{ stats.num_provinces }} Provinsi</p>
+          <p class="subtext">Rentang {{ stats.years_range }}</p>
+        </article>
+        <article class="card">
+          <h3>Pertumbuhan YoY</h3>
+          {% if stats.yoy_change is not none %}
+          <p class="stat">{{ stats.yoy_change | round(2) }}%</p>
+          <p class="subtext">Dibanding rata-rata tahun sebelumnya</p>
+          {% else %}
+          <p class="stat">-</p>
+          <p class="subtext">Data tahun sebelumnya tidak tersedia</p>
+          {% endif %}
+        </article>
+      </section>
+
+      <section class="grid grid-2">
+        <article class="card">
+          <h3>Rata-rata UMP Nasional</h3>
+          <canvas id="yearlyChart"></canvas>
+        </article>
+        <article class="card">
+          <h3 id="simulationChartTitle">Simulasi Dynamic System Model</h3>
+          <canvas id="simulationChart"></canvas>
+          <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; margin-bottom: 0;">
+            <strong>Keterangan:</strong> Titik merah = Data historis, Garis biru = Proyeksi simulasi per tahun
+          </p>
+        </article>
+      </section>
+
+      <section class="grid grid-2">
+        <article class="card">
+          <h3>Top 5 Provinsi ({{ stats.years_range.split(' – ')[1] }})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Provinsi</th>
+                <th>UMP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in top_provinces %}
+              <tr>
+                <td>{{ row['Provinsi'] }}</td>
+                <td>{{ '{:,.0f}'.format(row['UMP']) }} IDR</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </article>
+        <article class="card">
+          <h3>Rata-rata per Tahun</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Tahun</th>
+                <th>Rata-rata UMP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in yearly_table %}
+              <tr>
+                <td>{{ row['Year'] }}</td>
+                <td>{{ '{:,.0f}'.format(row['UMP']) }} IDR</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+
+    <footer> Dibuat dari data UMP resmi dan simulasi dinamis hingga 2030. </footer>
+
+    <script>
+      const yearlyLabels = {{ chart_years | tojson }};
+      const yearlyValues = {{ chart_values | tojson }};
+      const simulationSeries = {{ simulation_points | tojson }};
+      const darkGrid = "rgba(255, 255, 255, 0.05)";
+      const accent = "#03dac6";
+
+      const baseOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            grid: { color: darkGrid },
+            ticks: { color: "#d7dce8" },
+          },
+          y: {
+            grid: { color: darkGrid },
+            ticks: { color: "#d7dce8" },
+          },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#1f2333",
+            borderColor: accent,
+            borderWidth: 1,
+            callbacks: {
+              label: (ctx) => `${ctx.parsed.y.toLocaleString()} juta IDR`,
+            },
+          },
+        },
+      };
+
+      new Chart(document.getElementById("yearlyChart"), {
+        type: "line",
+        data: {
+          labels: yearlyLabels,
+          datasets: [
+            {
+              data: yearlyValues,
+              borderColor: accent,
+              borderWidth: 3,
+              tension: 0.4,
+              fill: true,
+              backgroundColor: "rgba(3, 218, 198, 0.08)",
+              pointRadius: 4,
+              pointBackgroundColor: "#fff",
+            },
+          ],
+        },
+        options: {
+          ...baseOptions,
+          scales: {
+            ...baseOptions.scales,
+            y: {
+              ...baseOptions.scales.y,
+              title: { display: true, text: "Juta IDR", color: "#d7dce8" },
+            },
+          },
+        },
+      });
+
+      let simulationChart = new Chart(document.getElementById("simulationChart"), {
+        type: "line",
+        data: {
+          datasets: [
+            {
+              data: simulationSeries,
+              parsing: false,
+              borderColor: "#8e8dfc",
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.35,
+              label: "Simulasi",
+            },
+          ],
+        },
+        options: {
+          ...baseOptions,
+          scales: {
+            x: {
+              ...baseOptions.scales.x,
+              title: { display: true, text: "Tahun (kontinu)", color: "#d7dce8" },
+            },
+            y: {
+              ...baseOptions.scales.y,
+              title: { display: true, text: "Juta IDR", color: "#d7dce8" },
+            },
+          },
+          plugins: {
+            ...baseOptions.plugins,
+            legend: {
+              display: true,
+              labels: {
+                color: "#d7dce8",
+              },
+            },
+            tooltip: {
+              ...baseOptions.plugins.tooltip,
+              callbacks: {
+                label: (ctx) => `Tahun ${ctx.raw.x} : ${ctx.raw.y.toLocaleString()} juta IDR`,
+              },
+            },
+          },
+        },
+      });
+
+      // Dataset untuk data historis
+      let historicalDataset = null;
+
+      // Fungsi untuk menampilkan hasil simulasi
+      function displaySimulationResults(data) {
+        const resultsSection = document.getElementById("simulationResults");
+        const resultsContent = document.getElementById("resultsContent");
+        
+        if (!data.statistics) {
+          resultsSection.style.display = "none";
+          return;
+        }
+        
+        const stats = data.statistics;
+        const params = data.parameters;
+        
+        resultsContent.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+            <div style="background: rgba(3, 218, 198, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(3, 218, 198, 0.2);">
+              <h4 style="margin: 0 0 0.5rem 0; color: var(--muted); font-size: 0.9rem;">Parameter Input</h4>
+              <p style="margin: 0.25rem 0; color: var(--text);"><strong>Provinsi:</strong> ${params.provinsi}</p>
+              <p style="margin: 0.25rem 0; color: var(--text);"><strong>Konstanta (k):</strong> ${params.k}</p>
+              <p style="margin: 0.25rem 0; color: var(--text);"><strong>Tahun Akhir:</strong> ${params.t_end}</p>
+            </div>
+            
+            <div style="background: rgba(3, 218, 198, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(3, 218, 198, 0.2);">
+              <h4 style="margin: 0 0 0.5rem 0; color: var(--muted); font-size: 0.9rem;">Nilai Awal & Akhir</h4>
+              <p style="margin: 0.25rem 0; color: var(--text);">
+                <strong>${stats.initial_year}:</strong> 
+                <span style="color: var(--accent);">${stats.initial_value_million.toLocaleString('id-ID')} juta IDR</span>
+              </p>
+              <p style="margin: 0.25rem 0; color: var(--text);">
+                <strong>${stats.final_year}:</strong> 
+                <span style="color: var(--accent);">${stats.final_value_million.toLocaleString('id-ID')} juta IDR</span>
+              </p>
+            </div>
+            
+            <div style="background: rgba(3, 218, 198, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(3, 218, 198, 0.2);">
+              <h4 style="margin: 0 0 0.5rem 0; color: var(--muted); font-size: 0.9rem;">Pertumbuhan</h4>
+              <p style="margin: 0.25rem 0; color: var(--text);">
+                <strong>Total:</strong> 
+                <span style="color: ${stats.total_growth_percent >= 0 ? '#4ade80' : '#f87171'};">
+                  ${stats.total_growth_percent >= 0 ? '+' : ''}${stats.total_growth_percent.toFixed(2)}%
+                </span>
+              </p>
+              <p style="margin: 0.25rem 0; color: var(--text);">
+                <strong>Per Tahun:</strong> 
+                <span style="color: ${stats.annual_growth_percent >= 0 ? '#4ade80' : '#f87171'};">
+                  ${stats.annual_growth_percent >= 0 ? '+' : ''}${stats.annual_growth_percent.toFixed(2)}%
+                </span>
+              </p>
+              <p style="margin: 0.25rem 0; color: var(--muted); font-size: 0.85rem;">
+                (${stats.years_projected} tahun proyeksi)
+              </p>
+            </div>
+            
+            <div style="background: rgba(3, 218, 198, 0.1); padding: 1rem; border-radius: 8px; border: 1px solid rgba(3, 218, 198, 0.2);">
+              <h4 style="margin: 0 0 0.5rem 0; color: var(--muted); font-size: 0.9rem;">Informasi Tren</h4>
+              <p style="margin: 0.25rem 0; color: var(--text);">
+                <strong>Slope:</strong> ${stats.slope.toLocaleString('id-ID')} IDR/tahun
+              </p>
+              <p style="margin: 0.25rem 0; color: var(--text);">
+                <strong>W_des(${stats.final_year}):</strong> 
+                <span style="color: var(--accent);">${stats.w_des_final_million.toLocaleString('id-ID')} juta IDR</span>
+              </p>
+            </div>
+          </div>
+          
+          <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+            <h4 style="margin: 0 0 0.75rem 0; color: var(--muted); font-size: 0.9rem;">📊 Ringkasan Hasil Simulasi</h4>
+            <p style="margin: 0.5rem 0; color: var(--text); line-height: 1.6;">
+              Berdasarkan <strong>Dynamic System Model</strong> dengan parameter <strong>k = ${params.k}</strong>, 
+              UMP untuk <strong>${params.provinsi}</strong> diproyeksikan ${stats.total_growth_percent >= 0 ? 'meningkat' : 'menurun'} 
+              sebesar <strong>${Math.abs(stats.total_growth_percent).toFixed(2)}%</strong> 
+              dari <strong>${stats.initial_value_million.toLocaleString('id-ID')} juta IDR</strong> 
+              (${stats.initial_year}) menjadi <strong>${stats.final_value_million.toLocaleString('id-ID')} juta IDR</strong> 
+              (${stats.final_year}). 
+            </p>
+            <p style="margin: 0.5rem 0; color: var(--text); line-height: 1.6;">
+              Rata-rata pertumbuhan tahunan diperkirakan <strong>${Math.abs(stats.annual_growth_percent).toFixed(2)}%</strong> 
+              selama periode proyeksi (${stats.years_projected} tahun). 
+              Nilai W_des (desired wage) di tahun ${stats.final_year} adalah 
+              <strong>${stats.w_des_final_million.toLocaleString('id-ID')} juta IDR</strong>, 
+              yang menunjukkan tren jangka panjang berdasarkan data historis.
+            </p>
+          </div>
+        `;
+        
+        resultsSection.style.display = "block";
+        
+        // Scroll ke hasil
+        resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // Handle form submission
+      document.getElementById("simulationForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const provinsi = formData.get("provinsi");
+        const k = parseFloat(formData.get("k"));
+        const t_end = parseFloat(formData.get("t_end"));
+        const messageDiv = document.getElementById("message");
+        const chartTitle = document.getElementById("simulationChartTitle");
+        
+        messageDiv.innerHTML = "";
+        messageDiv.className = "";
+        
+        try {
+          const response = await fetch("/simulate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ k, t_end, provinsi }),
+          });
+          
+          const data = await response.json();
+          
+          if (!response.ok) {
+            throw new Error(data.error || "Terjadi kesalahan");
+          }
+          
+          // Update chart title
+          chartTitle.textContent = `Simulasi Dynamic System - ${data.label}`;
+          
+          // Hapus dataset historis lama jika ada
+          if (historicalDataset !== null) {
+            simulationChart.data.datasets = simulationChart.data.datasets.filter(
+              (ds, idx) => idx !== historicalDataset
+            );
+            historicalDataset = null;
+          }
+          
+          // Update dataset simulasi
+          simulationChart.data.datasets[0].data = data.simulation_points;
+          simulationChart.data.datasets[0].label = `Simulasi - ${data.label}`;
+          
+          // Tambahkan dataset historis jika ada
+          if (data.historical_points && data.historical_points.length > 0) {
+            historicalDataset = simulationChart.data.datasets.length;
+            simulationChart.data.datasets.push({
+              data: data.historical_points,
+              parsing: false,
+              borderColor: "#ff6b6b",
+              borderWidth: 2,
+              pointRadius: 4,
+              pointBackgroundColor: "#ff6b6b",
+              tension: 0.4,
+              label: `Data Historis - ${data.label}`,
+            });
+          }
+          
+          simulationChart.update();
+          
+          // Tampilkan hasil simulasi
+          displaySimulationResults(data);
+          
+          messageDiv.innerHTML = `<p class="success-message">✓ Simulasi berhasil dijalankan untuk ${data.label} dengan k=${k} dan tahun akhir=${t_end}</p>`;
+          messageDiv.className = "success-message";
+        } catch (error) {
+          messageDiv.innerHTML = `<p class="error-message">✗ ${error.message}</p>`;
+          messageDiv.className = "error-message";
+        }
+      });
+    </script>
+  </body>
+</html>
+
